@@ -21,7 +21,7 @@ class AdminWithdrawService
         Withdrawal $withdrawal
     ) {
 
-    if($withdrawal->statut !== 'pending'){
+    if($withdrawal->status !== 'pending'){
         throw new \Exception('Ce retrait a déjà été traité');
     }
 
@@ -48,7 +48,7 @@ class AdminWithdrawService
         ?string $note = null
     ) {
 
-    if($withdrawal->statut !== 'pending'){
+    if($withdrawal->status !== 'pending'){
         throw new \Exception('Ce retrait a déjà été traité');
     }
 

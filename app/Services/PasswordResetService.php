@@ -30,7 +30,10 @@ class PasswordResetService
         }
 
         // Réutilisation du service OTP existant
-        return $this->otpService->sendOtp($user);
+        // On ne retourne pas le résultat du SMS, comme pour l'inscription :
+        // si l'utilisateur existe, l'OTP est déjà créé en base, même si Twilio échoue en local
+        $this->otpService->sendOtp($user);
+        return true;
     }
 
 
