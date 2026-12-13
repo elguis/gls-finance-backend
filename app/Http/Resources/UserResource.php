@@ -20,7 +20,7 @@ class UserResource extends JsonResource
             'phone_verified' =>
                 !is_null($this->phone_verified_at),
 
-            'referral_code' => $this->refrral_code,
+            'referral_code' => $this->referral_code,
 
             'roles' => $this->getRoleNames(),
 
