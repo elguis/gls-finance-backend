@@ -20,7 +20,6 @@ class PlanController extends Controller
         ]);
     }
 
-
     /**
      * Afficher un plan précis
      */
@@ -31,7 +30,6 @@ class PlanController extends Controller
         ]);
     }
 
-
     /**
      * Créer un plan
      */
@@ -39,8 +37,7 @@ class PlanController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'min_amount' => 'required|numeric|min:0',
-            'max_amount' => 'required|numeric|gte:min_amount',
+            'amount' => 'required|numeric|min:1',
             'duration' => 'required|integer|min:1',
             'daily_percentage' => 'required|numeric|min:0',
             'status' => 'boolean',
@@ -54,7 +51,6 @@ class PlanController extends Controller
         ], 201);
     }
 
-
     /**
      * Modifier un plan
      */
@@ -62,8 +58,7 @@ class PlanController extends Controller
     {
         $validated = $request->validate([
             'name' => 'sometimes|string|max:255',
-            'min_amount' => 'sometimes|numeric|min:0',
-            'max_amount' => 'sometimes|numeric|gte:min_amount',
+            'amount' => 'sometimes|numeric|min:1',
             'duration' => 'sometimes|integer|min:1',
             'daily_percentage' => 'sometimes|numeric|min:0',
             'status' => 'sometimes|boolean',

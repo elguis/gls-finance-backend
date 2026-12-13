@@ -21,6 +21,10 @@ class AdminWithdrawService
         Withdrawal $withdrawal
     ) {
 
+    if($withdrawal->statut !== 'pending'){
+        throw new \Exception('Ce retrait a déjà été traité');
+    }
+
         return DB::transaction(function () use ($withdrawal) {
 
             $withdrawal->update([
@@ -43,6 +47,10 @@ class AdminWithdrawService
         Withdrawal $withdrawal,
         ?string $note = null
     ) {
+
+    if($withdrawal->statut !== 'pending'){
+        throw new \Exception('Ce retrait a déjà été traité');
+    }
 
         return DB::transaction(function () use (
             $withdrawal,

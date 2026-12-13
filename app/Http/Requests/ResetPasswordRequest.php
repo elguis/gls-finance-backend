@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use App\Support\PhoneNumber;
 
 class ResetPasswordRequest extends FormRequest
 {
@@ -28,5 +29,14 @@ class ResetPasswordRequest extends FormRequest
                 'min:8',
             ],
         ];
+    }
+
+    protected function prepareForValidation()
+    {
+        if ($this->has('phone')) {
+            $this->merge([
+                'phone' => PhoneNumber::normalize($this->input('phone')),
+            ]);
+        }
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use App\Support\PhoneNumber;
 
 class LoginRequest extends FormRequest
 {
@@ -34,5 +35,14 @@ class LoginRequest extends FormRequest
                 'string'
             ],
         ];
+    }
+
+    protected function prepareForValidation()
+    {
+        if ($this->has('phone')) {
+            $this->merge([
+                'phone' => PhoneNumber::normalize($this->input('phone')),
+            ]);
+        }
     }
 }

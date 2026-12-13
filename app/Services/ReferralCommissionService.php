@@ -8,6 +8,11 @@ use App\Models\ReferralCommission;
 class ReferralCommissionService
 {
 
+    public function __construct(
+        protected WalletService $walletService
+    )
+    {}
+
     /**
      * Commission sur un dépôt
      */
@@ -21,6 +26,11 @@ class ReferralCommissionService
             return null;
         }
 
+        $sponsor = $user->sponsor ?? User::find($user->referred_by);
+        if(!$sponsor)
+        {
+            return null;
+        }
 
         $percentage = 5;
 
@@ -29,7 +39,7 @@ class ReferralCommissionService
             ($amount * $percentage) / 100;
 
 
-        return ReferralCommission::create([
+        $record = ReferralCommission::create([
 
             // Le parrain reçoit
             'user_id' => $user->referred_by,
@@ -47,5 +57,15 @@ class ReferralCommissionService
                 'Commission dépôt filleul',
 
         ]);
+
+        // On paie le parrain
+        $this->walletService->credit(
+            $sponsor,
+            $commission,
+            'commission',
+            'Comission dépôt filleul ' . $user->name
+        );
+
+        return $record;
     }
 }

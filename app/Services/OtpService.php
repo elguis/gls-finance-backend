@@ -63,6 +63,26 @@ class OtpService
         );
     }
 
+    public function sendOtpToPhone(string $phone): bool
+    {
+        OtpCode::where('phone', $phone)
+            ->whereNull('verified_at')
+            ->delete();
+
+        $code = random_int(100000, 999999);
+
+        OtpCode::create([
+            'user_id' => null,
+            'phone' => $phone,
+            'code' => $code,
+            'expires_at' => Carbon::now()->addMinutes(5),
+        ]);
+        $message = "Votre code de vérification est : {$code}. Il expire dans 5
+         minutes.";
+
+         return $this->smsService->sendSms($phone, $message);
+    }
+
     /**
      * Vérifie un code OTP.
      *
@@ -108,10 +128,11 @@ class OtpService
             return false;
         }
 
-        // Validation du numéro
-        $otp->user->update([
-            'phone_verified_at' => now(),
-        ]);
+        if($otp->user){
+            $otp->user->update([
+                'phone_verified_at' => now(),
+            ]);
+        }
 
         return true;
     }

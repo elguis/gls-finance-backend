@@ -55,7 +55,7 @@ class WithdrawController extends Controller
         $withdrawals = $request->user()
             ->withdrawals()
             ->latest()
-            ->get();
+            ->paginate(20);
 
 
         return response()->json([

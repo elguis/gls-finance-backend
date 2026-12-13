@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\Admin\DashboardController;
 use App\Http\Controllers\Api\Admin\WithdrawController as AdminWithdrawController;
 use App\Http\Controllers\Api\Admin\DepositController as AdminDepositController;
+use App\Http\Controllers\Api\Admin\PlanController as AdminPlanController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\DepositController;
 use App\Http\Controllers\Api\InvestmentController;
@@ -23,19 +24,15 @@ use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth:sanctum')->group(function () {
 
-    Route::apiResource('plans', PlanController::class);
-
     Route::get(
         '/investments',
         [InvestmentController::class, 'index']
     );
 
-
     Route::post(
         '/investments',
         [InvestmentController::class, 'store']
     );
-
 
     Route::get(
         '/investments/{id}',
@@ -104,16 +101,16 @@ Route::middleware('auth:sanctum')->group(function () {
 |--------------------------------------------------------------------------
 */
 
-Route::post('/register',[AuthController::class, 'register']);
+Route::post('/register',[AuthController::class, 'register'])->middleware('throttle:5,10');
 
-Route::post('/verify-phone', [AuthController::class, 'verifyPhone']);
+Route::post('/verify-phone', [AuthController::class, 'verifyPhone'])->middleware('throttle:5,10');
 
-Route::post('/login', [AuthController::class, 'login']);
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,10');
 
 Route::post(
     '/password/forgot',
     [PasswordResetController::class, 'forgotPassword']
-);
+)->middleware('throttle:5,10');
 
 Route::post(
     '/password/verify',
@@ -125,6 +122,9 @@ Route::post(
     [PasswordResetController::class, 'resetPassword']
 );
 
+Route::get('/plans', [PlanController::class, 'index']);
+Route::get('/plans/{plan}', [PlanController::class, 'show']);
+
 
 /*
 |--------------------------------------------------------------------------
@@ -135,6 +135,8 @@ Route::post(
 Route::middleware(['auth:sanctum', 'admin'])
     ->prefix('admin')
     ->group(function () {
+
+    Route::apiResource('plans', AdminPlanController::class);
 
     Route::get('/dashboard', [DashboardController::class, 'index']);
 

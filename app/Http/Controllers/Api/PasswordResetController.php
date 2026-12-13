@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\ForgotPasswordRequest;
+use App\Http\Requests\ResetPasswordRequest;
+use App\Http\Requests\VerifyOtpRequest;
 use App\Services\PasswordResetService;
-use Illuminate\Http\Request;
 
 class PasswordResetController extends Controller
 {
@@ -17,12 +19,8 @@ class PasswordResetController extends Controller
     /**
      * Envoyer un OTP de réinitialisation
      */
-    public function forgotPassword(Request $request)
+    public function forgotPassword(ForgotPasswordRequest $request)
     {
-        // Validation des données reçues
-        $request->validate([
-            'phone' => 'required|string',
-        ]);
 
         // Envoi du code OTP
         $sent = $this->passwordResetService
@@ -46,13 +44,8 @@ class PasswordResetController extends Controller
     /**
      * Vérification de l'OTP
      */
-    public function verifyOtp(Request $request)
+    public function verifyOtp(VerifyOtpRequest $request)
     {
-        $request->validate([
-            'phone' => 'required|string',
-            'code' => 'required|string',
-        ]);
-
         $verified = $this->passwordResetService
                          ->verifyResetCode(
                              $request->phone,
@@ -77,12 +70,8 @@ class PasswordResetController extends Controller
     /**
      * Nouveau mot de passe
      */
-    public function resetPassword(Request $request)
+    public function resetPassword(ResetPasswordRequest $request)
     {
-        $request->validate([
-            'phone' => 'required|string',
-            'password' => 'required|min:8|confirmed',
-        ]);
 
         $updated = $this->passwordResetService
                         ->resetPassword(

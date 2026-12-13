@@ -17,9 +17,8 @@ return new class extends Migration
             // Nom du plan
             $table->string('name');
 
-            // Montant minimum et maximum d'investissement
-            $table->decimal('min_amount', 10, 2);
-            $table->decimal('max_amount', 10, 2);
+            // Montant fixe du plan
+            $table->decimal('amount', 10, 2);
 
             // Durée en jours
             $table->integer('duration');

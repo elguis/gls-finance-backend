@@ -18,8 +18,9 @@ return new class extends Migration
 
             // Utilisateur concerné par l'OTP
             $table->foreignId('user_id')
+                ->nullable()
                 ->constrained()
-                ->cascadeOnDelete();
+                ->nullOnDelete();
 
             // Numéro utilisé pour recevoir le SMS
             $table->string('phone');

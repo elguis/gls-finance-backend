@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Interfaces\AuthRepositoryInterface;
 use App\Services\ReferralService;
 use Illuminate\Support\Facades\Hash;
+use App\Support\PhoneNumber;
 
 
 class AuthRepository implements AuthRepositoryInterface
@@ -33,6 +34,7 @@ class AuthRepository implements AuthRepositoryInterface
                 $data['sponsor_code'] ?? null
             );
 
+        $data['phone'] = PhoneNumber::normalize($data['phone']);
 
         $user = User::create([
 

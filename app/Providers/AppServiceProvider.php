@@ -2,11 +2,13 @@
 
 namespace App\Providers;
 
-use Illuminate\Support\ServiceProvider;
 use App\Interfaces\AuthRepositoryInterface;
-use App\Repositories\AuthRepository;
 use App\Interfaces\PasswordResetRepositoryInterface;
+use App\Interfaces\PlanRepositoryInterface;
+use App\Repositories\AuthRepository;
 use App\Repositories\PasswordResetRepository;
+use App\Repositories\PlanRepository;
+use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -23,6 +25,11 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(
             PasswordResetRepositoryInterface::class,
             PasswordResetRepository::class
+        );
+
+        $this->app->bind(
+            PlanRepositoryInterface::class,
+            PlanRepository::class
         );
     }
 

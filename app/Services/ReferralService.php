@@ -13,7 +13,6 @@ class ReferralService
     public function generateCode(): string
     {
         do {
-
             $code = strtoupper(
                 Str::random(8)
             );
@@ -24,23 +23,14 @@ class ReferralService
                 $code
             )->exists()
         );
-
-
         return $code;
     }
-
-
-    /**
-     * Trouver le parrain avec son code
-     */
     public function findSponsor(
         ?string $code
     ): ?User {
-
         if (!$code) {
             return null;
         }
-
         return User::where(
             'referral_code',
             $code

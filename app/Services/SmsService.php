@@ -4,6 +4,7 @@ namespace App\Services;
 
 use Twilio\Rest\Client;
 use Exception;
+use App\Support\PhoneNumber;
 
 class SmsService
 {
@@ -24,6 +25,7 @@ class SmsService
                 env('TWILIO_TOKEN')
             );
 
+            $phone = PhoneNumber::normalize($phone);
 
             // Envoi du SMS
             $twilio->messages->create(

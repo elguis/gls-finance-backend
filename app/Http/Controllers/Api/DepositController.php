@@ -17,7 +17,7 @@ class DepositController extends Controller
         $deposits = $request->user()
             ->deposits()
             ->latest()
-            ->get();
+            ->paginate(20);
 
         return response()->json([
             'success' => true,

@@ -10,7 +10,7 @@ use Illuminate\Support\Carbon;
 use App\Services\ProfitService;
 
 #[Signature('investments:process')]
-#[Description('Command description')]
+#[Description('Calculer les profits journaliers des investissements')]
 class ProcessInvestments extends Command
 {
     /**

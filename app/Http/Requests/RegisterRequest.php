@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use App\Support\PhoneNumber;
 
 class RegisterRequest extends FormRequest
 {
@@ -34,6 +35,7 @@ class RegisterRequest extends FormRequest
             'phone' => [
                 'required',
                 'string',
+                'regex:/^\+2376\d{8}$/',
                 'unique:users,phone',
             ],
 
@@ -72,5 +74,14 @@ class RegisterRequest extends FormRequest
             'password.confirmed' => 'La confirmation du mot de passe ne correspond pas.',
 
         ];
+    }
+
+    protected function prepareForValidation()
+    {
+        if ($this->has('phone')) {
+            $this->merge([
+                'phone' => PhoneNumber::normalize($this->input('phone')),
+            ]);
+        }
     }
 }

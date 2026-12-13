@@ -7,11 +7,9 @@ use App\Models\Plan;
 use App\Models\Investment;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
-use App\Services\WalletService;
 
 class InvestmentService
 {
-
     public function __construct(
         protected WalletService $walletService
     ) {}
@@ -21,23 +19,16 @@ class InvestmentService
      */
     public function createInvestment(
         User $user,
-        Plan $plan,
-        float $amount
+        Plan $plan
     ): Investment {
 
         return DB::transaction(function () use (
             $user,
-            $plan,
-            $amount
+            $plan
         ) {
 
-
-            // Vérifier que le montant correspond au plan
-            if ($amount < $plan->amount) {
-                throw new \Exception(
-                    "Montant insuffisant pour ce plan."
-                );
-            }
+            // Le montant est celui du plan
+            $amount = $plan->amount;
 
             // Calcul du gain journalier
             $dailyGain =
@@ -47,7 +38,7 @@ class InvestmentService
             $totalGain =
                 $dailyGain * $plan->duration;
 
-                // Débiter le portefeuille
+            // Débiter le portefeuille
             $this->walletService->debit(
                 $user,
                 $amount,
@@ -64,8 +55,7 @@ class InvestmentService
                 'total_gain' => $totalGain,
                 'earned' => 0,
                 'start_date' => Carbon::now(),
-                'end_date' => Carbon::now()
-                    ->addDays($plan->duration),
+                'end_date' => Carbon::now()->addDays($plan->duration),
                 'status' => 'active',
             ]);
 

@@ -37,35 +37,40 @@ class AuthController extends Controller
      */
     public function register(RegisterRequest $request)
     {
-        // Les données sont déjà validées
-        $user = $this->authService
-                     ->register($request->validated());
-
-        return $this->successResponse(
-            'Compte créé. Un code OTP a été envoyé.',
-            new UserResource($user),
-            201
-        );
+        try {
+            $this->authService->requestRegistration($request->validated());
+            return $this->successResponse(
+                'Code OTP envoyé. Vérifie ton numéro pour créer ton compte. ',
+                null,
+                200
+            );
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+            ], 422);
+        }
     }
 
     public function verifyPhone(VerifyOtpRequest $request)
     {
-        $verified = $this->otpService->verifyPhone(
-            $request->phone,
-            $request->code
-        );
+        try {
+            $user = $this->authService->verifyRegistration(
+                $request->phone,
+                $request->code
+            );
 
-        if (!$verified) {
-
+            return $this->successResponse(
+                'Téléphone vérifié, compte crée avec succès.',
+                new UserResource($user),
+                201
+            );
+        } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Code OTP invalide ou expiré.'
+                'message' => $e->getMessage(),
             ], 422);
         }
-        return response()->json([
-            'success' => true,
-            'message' => 'Téléphone vérifié avec succès.'
-        ]);
     }
 
     public function login(LoginRequest $request)

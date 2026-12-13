@@ -23,7 +23,7 @@ class WithdrawController extends Controller
     {
         $withdrawals = Withdrawal::with('user')
             ->latest()
-            ->get();
+            ->paginate(20);
 
 
         return response()->json([

@@ -3,10 +3,11 @@
 namespace App\Services;
 
 use App\Interfaces\AuthRepositoryInterface;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
 use App\Models\User;
 use App\Services\ReferralService;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
 
 class AuthService
@@ -14,42 +15,55 @@ class AuthService
 
     public function __construct(
         protected AuthRepositoryInterface $authRepository,
-
         // Service responsable des OTP
         protected OtpService $otpService,
-        protected ReferralService $referralService
     ) {}
 
 
     /**
      * Inscription d'un utilisateur.
      */
-    public function register(array $data)
+    public function requestRegistration(array $data)
     {
+        $phone = $data['phone'];
 
-        return DB::transaction(function () use ($data) {
+        if(User::where('phone', $phone)->exists())
+        {
+            throw new \Exception('Ce numéro est déjà utilisé.');
+        }
 
+        Cache::put('register_pending_'.$phone, [
+            'name' => $data['name'],
+            'phone' => $phone,
+            'password' => $data['password'],
+            'sponsor_code' => $data['sponsor_code'] ?? null,
+        ], now()->addMinutes(10));
 
-            // Génération automatique du code de parrainage
-            $data['referral_code'] = $this->referralService->generateCode();
+        $this->otpService->sendOtpToPhone($phone);
 
-            // Création de l'utilisateur
-            $user = $this->authRepository
-                         ->createUser($data);
+            return true;
+    }
 
-
-            // Attribution du rôle utilisateur avec Spatie
+    public function verifyRegistration(string $phone, string $code)
+    {
+        $otp = $this->otpService->verifyOtp($phone, $code);
+        if(! $otp)
+        {
+            throw new \Exception('Code otp invalide ou expiré.');
+        }
+        $pending = Cache::get('register_pending_'.$phone);
+        if(! $pending) {
+            throw new \Exception('Demande d\'inscription expirée, recommence');
+        }
+        $user = DB::transaction(function () use ($pending) {
+            $user = $this->authRepository->createUser($pending);
             $user->assignRole('user');
-
-
-            // Génération et envoi du code OTP
-            $this->otpService->sendOtp($user);
-
+            $user->update(['phone_verified_at' => now()]);
 
             return $user;
-
         });
-
+        Cache::forget('register_pending_'.$phone);
+        return $user;
     }
 
     /**

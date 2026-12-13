@@ -9,8 +9,7 @@ class Plan extends Model
 {
     protected $fillable = [
         'name',
-        'min_amount',
-        'max_amount',
+        'amount',
         'duration',
         'daily_percentage',
         'status',

@@ -39,43 +39,41 @@ class InvestmentController extends Controller
      * Créer un investissement
      */
     public function store(Request $request)
-    {
-        $request->validate([
-            'plan_id' => [
-                'required',
-                'exists:plans,id'
-            ],
-            'amount' => [
-                'required',
-                'numeric',
-                'min:0'
-            ],
-        ]);
+{
+    $request->validate([
+        'plan_id' => [
+            'required',
+            'exists:plans,id'
+        ],
+    ]);
 
-        $plan = Plan::findOrFail(
-            $request->plan_id
-        );
+    $plan = Plan::findOrFail(
+        $request->plan_id
+    );
 
-        try {
-            $investment = $this->investmentService
-                ->createInvestment(
-                    $request->user(),
-                    $plan,
-                    $request->amount
-                );
+    try {
 
-            return response()->json([
-                'success' => true,
-                'message' => 'Investissement créé avec succès.',
-                'data' => $investment
-            ], 201);
-        } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => $e->getMessage()
-            ], 422);
-        }
+        $investment = $this->investmentService
+            ->createInvestment(
+                $request->user(),
+                $plan
+            );
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Investissement créé avec succès.',
+            'data' => $investment
+        ], 201);
+
+    } catch (\Exception $e) {
+
+        return response()->json([
+            'success' => false,
+            'message' => $e->getMessage()
+        ], 422);
+
     }
+}
 
     /**
      * Voir un investissement précis
@@ -97,7 +95,7 @@ class InvestmentController extends Controller
     {
         $investments = Investment::with('plan')
             ->where('user_id', $request->user()->id)
-            ->get();
+            ->paginate(20);
 
         return response()->json([
             'success' => true,

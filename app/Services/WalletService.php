@@ -26,16 +26,14 @@ class WalletService
             $description
         ) {
 
-            $wallet = $user->wallet;
+            $wallet = $user->wallet()->lockForUpdate()->first();
 
             if (!$wallet) {
                 throw new \Exception('Portefeuille introuvable');
             }
 
             $before = $wallet->balance;
-
             $wallet->balance += $amount;
-
             $wallet->save();
 
 
@@ -72,7 +70,7 @@ class WalletService
             $type,
             $description
         ) {
-            $wallet = $user->wallet;
+            $wallet = $user->wallet()->lockForUpdate()->first();
 
             if (!$wallet) {
                 throw new \Exception('Portefeuille introuvable');
