@@ -36,4 +36,32 @@ class ReferralService
             $code
         )->first();
     }
+
+        public function getReferralData(User $user): array
+    {
+        $filleuls = $user->referrals()
+            ->select('id', 'name', 'phone', 'created_at')
+            ->orderByDesc('created_at')
+            ->get()
+            ->map(function ($filleul) use ($user) {
+                $gain = $user->commissions()
+                    ->where('referred_user_id', $filleul->id)
+                    ->sum('amount');
+
+                return [
+                    'id' => $filleul->id,
+                    'name' => $filleul->name,
+                    'phone' => $filleul->phone,
+                    'created_at' => $filleul->created_at,
+                    'gain' => (float) $gain,
+                ];
+            });
+
+        return [
+            'referral_code' => $user->referral_code,
+            'total_filleuls' => $filleuls->count(),
+            'total_gagne' => (float) $user->commissions()->sum('amount'),
+            'filleuls' => $filleuls,
+        ];
+    }
 }

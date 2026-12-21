@@ -44,6 +44,19 @@ class AuthService
             return true;
     }
 
+        public function resendRegistrationOtp(string $phone)
+    {
+        $pending = Cache::get('register_pending_'.$phone);
+
+        if (!$pending) {
+            throw new \Exception('Aucune inscription en cours pour ce numéro. Recommence l\'inscription.');
+        }
+
+        $this->otpService->sendOtpToPhone($phone);
+
+        return true;
+    }
+
     public function verifyRegistration(string $phone, string $code)
     {
         $otp = $this->otpService->verifyOtp($phone, $code);

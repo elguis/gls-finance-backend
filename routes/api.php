@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\WalletController;
 use App\Http\Controllers\Api\WithdrawController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\ReferralController;
 
 
 
@@ -79,6 +80,8 @@ Route::middleware('auth:sanctum')->group(function () {
         [WalletController::class, 'transactions']
     );
 
+    Route::get('/referrals', [ReferralController::class, 'index']);
+
     // Retourne l'utilisateur connecté
     Route::get('/me', function (Request $request) {
 
@@ -104,6 +107,7 @@ Route::middleware('auth:sanctum')->group(function () {
 Route::post('/register',[AuthController::class, 'register'])->middleware('throttle:5,10');
 
 Route::post('/verify-phone', [AuthController::class, 'verifyPhone'])->middleware('throttle:5,10');
+Route::post('/resend-otp', [AuthController::class, 'resendOtp'])->middleware('throttle:5,10');
 
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,10');
 

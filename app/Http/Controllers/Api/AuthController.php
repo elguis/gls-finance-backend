@@ -73,6 +73,28 @@ class AuthController extends Controller
         }
     }
 
+        public function resendOtp(Request $request)
+    {
+        try {
+            $request->validate([
+                'phone' => 'required|string',
+            ]);
+
+            $this->authService->resendRegistrationOtp($request->phone);
+
+            return $this->successResponse(
+                'Nouveau code OTP envoyé. Vérifie ton téléphone.',
+                null,
+                200
+            );
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+            ], 422);
+        }
+    }
+
     public function login(LoginRequest $request)
     {
         $result = $this->authService->login(
