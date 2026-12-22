@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Investment;
 use App\Models\User;
+use Illuminate\Support\Carbon;
 
 class ProfitService
 {
@@ -22,6 +23,12 @@ class ProfitService
 
         foreach ($investments as $investment) {
 
+            // Déjà payé aujourd'hui : on saute
+            if ($investment->last_profit_date &&
+                Carbon::parse($investment->last_profit_date)->isToday()) {
+                continue;
+            }
+
             // Vérifier si l'investissement est arrivé à échéance
             if (now()->gt($investment->end_date)) {
 
@@ -31,7 +38,6 @@ class ProfitService
 
                 continue;
             }
-
 
             // Ajouter le gain du jour
             $investment->earned += $investment->daily_gain;
@@ -44,6 +50,8 @@ class ProfitService
                 'Profit journalier investissement'
             );
 
+            // Retenir la date du versement
+            $investment->last_profit_date = now()->toDateString();
 
             // Vérifier si le gain total est atteint
             if ($investment->earned >= $investment->total_gain) {
@@ -51,7 +59,6 @@ class ProfitService
                 $investment->earned = $investment->total_gain;
                 $investment->status = 'completed';
             }
-
 
             $investment->save();
         }
