@@ -15,6 +15,10 @@ class Plan extends Model
         'status',
     ];
 
+        protected $casts = [
+        'status' => 'boolean',
+    ];
+
     public function investments()
     {
         return $this->hasMany(Investment::class);

@@ -71,7 +71,7 @@ class AdminDashboardService
 
                 'completed' => Withdrawal::where(
                     'status',
-                    'completed'
+                    'approved'
                 )->sum('amount'),
             ],
 
@@ -136,7 +136,7 @@ class AdminDashboardService
 
                 'withdrawals' => Withdrawal::where(
                     'status',
-                    'completed'
+                    'approved'
                 )
                 ->whereYear('created_at', $date->year)
                 ->whereMonth('created_at', $date->month)

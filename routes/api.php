@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\WithdrawController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\ReferralController;
+use App\Http\Controllers\Api\Admin\UserController as AdminUserController;
 
 
 
@@ -85,9 +86,13 @@ Route::middleware('auth:sanctum')->group(function () {
     // Retourne l'utilisateur connecté
     Route::get('/me', function (Request $request) {
 
+        $user = $request->user();
+        $data = $user->toArray();
+        $data['is_admin'] = $user->hasRole('admin');
+
         return response()->json([
             'success' => true,
-            'data' => $request->user()
+            'data' => $data
         ]);
 
     });
@@ -143,6 +148,8 @@ Route::middleware(['auth:sanctum', 'admin'])
     Route::apiResource('plans', AdminPlanController::class);
 
     Route::get('/dashboard', [DashboardController::class, 'index']);
+
+        Route::get('/users', [AdminUserController::class, 'index']);
 
     Route::get(
         '/withdrawals',
