@@ -9,17 +9,12 @@ use Illuminate\Support\Facades\DB;
 class DepositService
 {
     protected WalletService $walletService;
-    protected ReferralCommissionService $commissionService;
-
 
     public function __construct(
-        WalletService $walletService,
-        ReferralCommissionService $commissionService
+        WalletService $walletService
     ) {
         $this->walletService = $walletService;
-        $this->commissionService = $commissionService;
     }
-
 
     /**
      * Créer une demande de dépôt
@@ -38,7 +33,6 @@ class DepositService
         ]);
     }
 
-
     /**
      * Approuver un dépôt
      */
@@ -50,9 +44,7 @@ class DepositService
             );
         }
 
-
         DB::transaction(function () use ($deposit) {
-
 
             // Créditer le portefeuille du déposant
             $this->walletService->credit(
@@ -62,14 +54,6 @@ class DepositService
                 'Dépôt approuvé'
             );
 
-
-            // Générer la commission du parrain
-            $this->commissionService->depositCommission(
-                $deposit->user,
-                $deposit->amount
-            );
-
-
             // Changer le statut du dépôt
             $deposit->update([
                 'status' => 'completed',
@@ -77,11 +61,8 @@ class DepositService
 
         });
 
-
         return $deposit->fresh();
     }
-
-
 
     /**
      * Rejeter un dépôt
@@ -97,12 +78,10 @@ class DepositService
             );
         }
 
-
         $deposit->update([
             'status' => 'rejected',
             'admin_note' => $note,
         ]);
-
 
         return $deposit->fresh();
     }

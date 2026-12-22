@@ -14,9 +14,9 @@ class ReferralCommissionService
     {}
 
     /**
-     * Commission sur un dépôt
+     * Commission sur un investissement
      */
-    public function depositCommission(
+    public function investmentCommission(
         User $user,
         float $amount
     ) {
@@ -34,10 +34,8 @@ class ReferralCommissionService
 
         $percentage = 5;
 
-
         $commission =
             ($amount * $percentage) / 100;
-
 
         $record = ReferralCommission::create([
 
@@ -47,14 +45,14 @@ class ReferralCommissionService
             // Le filleul concerné
             'referred_user_id' => $user->id,
 
-            'type' => 'deposit',
+            'type' => 'investment',
 
             'amount' => $commission,
 
             'percentage' => $percentage,
 
             'description' =>
-                'Commission dépôt filleul',
+                'Commission investissement filleul',
 
         ]);
 
@@ -63,7 +61,7 @@ class ReferralCommissionService
             $sponsor,
             $commission,
             'commission',
-            'Comission dépôt filleul ' . $user->name
+            'Commission investissement filleul ' . $user->name
         );
 
         return $record;

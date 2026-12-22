@@ -11,7 +11,8 @@ use Illuminate\Support\Facades\DB;
 class InvestmentService
 {
     public function __construct(
-        protected WalletService $walletService
+        protected WalletService $walletService,
+        protected ReferralCommissionService $commissionService
     ) {}
 
     /**
@@ -58,6 +59,12 @@ class InvestmentService
                 'end_date' => Carbon::now()->addDays($plan->duration),
                 'status' => 'active',
             ]);
+
+            // Générer la commission du parrain
+            $this->commissionService->investmentCommission(
+                $user,
+                $amount
+            );
 
             return $investment;
         });
